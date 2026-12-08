@@ -1,5 +1,5 @@
 // Paroles Party : jouable hors ligne (la recherche de paroles reste en ligne)
-const CACHE = 'paroles-party-v1';
+const CACHE = 'paroles-party-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'favicon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

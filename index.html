@@ -549,6 +549,41 @@ let rArm=false;$('#oReset').onclick=e=>{if(!rArm){rArm=true;e.target.textContent
 renderHome();
 }
 </script>
+<style>
+.inst{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:45;max-width:536px;margin:0 auto;display:flex;gap:12px;align-items:center;padding:12px 12px 12px 14px;border-radius:20px;background:linear-gradient(135deg,#3a1680,#1d0b42);border:2px solid var(--gold);box-shadow:0 14px 40px #000a,0 0 30px #ffd23f40;transform:translateY(160%);transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+.inst.on{transform:none}
+.inst img{width:52px;height:52px;border-radius:13px;flex:none}
+.inst p{margin:0;flex:1;font-size:14px;line-height:1.35;color:var(--mute)}
+.inst p b{display:block;color:#fff;font-size:16px}
+.inst .btn{width:auto;flex:none;min-height:44px;padding:8px 14px;font-size:15px}
+.inst .x{flex:none;width:36px;height:36px;font-size:18px;border-radius:10px}
+.ios-share{display:inline-block;vertical-align:-3px;width:16px;height:18px}
+</style>
+<div class="inst" id="inst" role="dialog" aria-label="Installer l'application">
+  <img src="apple-touch-icon.png" alt="">
+  <p id="instTxt"><b>Installe Paroles Party</b>Joue en plein écran, même hors ligne.</p>
+  <button class="btn pink" id="instGo">Installer</button>
+  <button class="x" id="instX" aria-label="Plus tard">×</button>
+</div>
+<script>
+{
+const box=document.getElementById('inst'),txt=document.getElementById('instTxt'),go=document.getElementById('instGo');
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let later=0;try{later=+localStorage.getItem('pp_instLater')||0}catch(e){}
+const allowed=!standalone&&window.top===window.self&&Date.now()>later;
+let deferred=null;
+const show=()=>setTimeout(()=>box.classList.add('on'),2500);
+const hide=days=>{box.classList.remove('on');try{localStorage.setItem('pp_instLater',String(Date.now()+days*864e5))}catch(e){}};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(allowed)show()});
+addEventListener('appinstalled',()=>{box.classList.remove('on');try{localStorage.setItem('pp_instLater',String(Date.now()+3650*864e5))}catch(e){}});
+if(allowed&&ios){
+  txt.innerHTML='<b>Installe Paroles Party</b>Touche <svg class="ios-share" viewBox="0 0 16 18" fill="none" stroke="#2ec5ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11V1M4.5 4.5 8 1l3.5 3.5M5 7.5H2.5v9h11v-9H11"/></svg> Partager, puis « Sur l\'écran d\'accueil ».';
+  go.textContent='OK';go.onclick=()=>hide(30);show();
+}else go.onclick=async()=>{if(!deferred)return hide(3);deferred.prompt();const r=await deferred.userChoice.catch(()=>({}));deferred=null;hide(r.outcome==='accepted'?3650:7)};
+document.getElementById('instX').onclick=()=>hide(3);
+}
+</script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>
