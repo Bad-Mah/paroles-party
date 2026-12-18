@@ -6,7 +6,7 @@
 <style>.lgrow{display:flex;justify-content:center;margin:2px 0 -6px}</style>
 
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Paroles Party</title>
 <meta name="claude:search" content="Jeu de karaoké où l'on complète les paroles de chansons, façon jeu télé, à partir de packs thématiques importés. On grimpe cinq paliers puis une chanson finale, on encaisse ou on risque sa cagnotte, on gagne des combos, des coffres à bonus, des trophées et de l'XP. Plateau nocturne rose, bleu et or avec confettis. Solo ou jusqu'à quatre joueurs sur le même téléphone.">
 <meta name="theme-color" content="#160a30">
@@ -50,6 +50,25 @@ h2{font-size:34px;margin:8px 0 14px}h3{font-size:22px;margin:18px 0 10px}
 .kicker{color:var(--gold);font-weight:900;text-align:center;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<!--fitfix--><meta property="og:type" content="website"><meta property="og:title" content="Paroles Party"><meta property="og:description" content="Complète les paroles, grimpe les paliers. Solo, duel, défi du jour."><meta property="og:url" content="https://bad-mah.github.io/paroles-party/"><meta property="og:image" content="https://bad-mah.github.io/paroles-party/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Complète les paroles, grimpe les paliers. Solo, duel, défi du jour."><style id="fitfix">
+html{overflow-x:hidden}body{overflow-x:clip!important;max-width:100%}
+.hubl{display:inline-flex;align-items:center;gap:4px;font:800 12px/1 system-ui,sans-serif;color:#fff;text-decoration:none;background:rgba(0,0,0,.28);border-radius:999px;padding:8px 10px;margin-right:6px;opacity:.85}
+
+.pxit{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;font-size:18px;font-weight:900;cursor:pointer}
+body:has(#s-play.on) #app{height:100dvh;display:flex;flex-direction:column;box-sizing:border-box;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#s-play.on{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+#s-play.on>*{flex:none}
+#s-play.on .ptop{margin-bottom:8px}
+#s-play.on .lyr{flex:1 1 auto;min-height:90px;overflow-y:auto;line-height:1.8}
+#s-play.on .ansrow{position:static;padding-top:8px}
+#ans{min-width:0}
+@media (max-width:420px){#micL{display:none}#s-play .mic{flex:none;width:auto;padding-left:12px;padding-right:12px}}
+@media (orientation:landscape) and (min-aspect-ratio:4/3){
+ #app{max-width:min(100%,1100px)!important}
+ #s-play.on .lyr{font-size:clamp(20px,2.6vw,30px)}
+ .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+}
+</style>
 </head>
 <body>
 <canvas id="fx"></canvas>
@@ -80,7 +99,7 @@ h2{font-size:34px;margin:8px 0 14px}h3{font-size:22px;margin:18px 0 10px}
 .grid3 small{display:block;color:var(--gold)}
 </style>
 <section class="scr on" id="s-home">
-  <div class="lgrow"><nav class="lgsw" aria-label="Langue / Language"><a href="index.html" class="on" lang="fr" title="Français" onclick="try{localStorage.setItem('jeux_lang','fr')}catch(e){}">FR</a><a href="index-en.html" class="" lang="en" title="English" onclick="try{localStorage.setItem('jeux_lang','en')}catch(e){}">EN</a><a href="index-de.html" class="" lang="de" title="Deutsch" onclick="try{localStorage.setItem('jeux_lang','de')}catch(e){}">DE</a><a href="index-ar.html" class="" lang="ar" title="العربية" onclick="try{localStorage.setItem('jeux_lang','ar')}catch(e){}">ع</a></nav></div>
+  <div class="lgrow"><a class="hubl" href="../jeux-famille/">🏠 Jeux</a><nav class="lgsw" aria-label="Langue / Language"><a href="index.html" class="on" lang="fr" title="Français" onclick="try{localStorage.setItem('jeux_lang','fr')}catch(e){}">FR</a><a href="index-en.html" class="" lang="en" title="English" onclick="try{localStorage.setItem('jeux_lang','en')}catch(e){}">EN</a><a href="index-de.html" class="" lang="de" title="Deutsch" onclick="try{localStorage.setItem('jeux_lang','de')}catch(e){}">DE</a><a href="index-ar.html" class="" lang="ar" title="العربية" onclick="try{localStorage.setItem('jeux_lang','ar')}catch(e){}">ع</a></nav></div>
   <div class="hero" aria-hidden="true">
     <svg viewBox="0 0 400 290" preserveAspectRatio="xMidYMid slice">
       <defs>
@@ -217,7 +236,7 @@ textarea.inp{min-height:170px;font-weight:600;resize:vertical}
 <section class="scr" id="s-play">
   <div class="ptop">
     <div class="tt"><span class="chip" id="pCat"></span> <span class="chip" id="pPal" style="--c:var(--gold)"></span><h3 id="pTitle"></h3></div>
-    <div class="ring" id="ring"><b id="tm">60</b></div>
+    <div class="ring" id="ring"><b id="tm">60</b></div><button class="pxit" id="pxit" aria-label="Quitter" onclick="if(window.__ask())window.__exitGame()">✕</button>
   </div>
   <div class="lyr" id="lyr"></div>
   <div class="extra" id="extra"></div>
@@ -449,7 +468,7 @@ const sbHtml=()=>G.players.map(p=>`<span class="sbi" style="--c:${p.col}">${esc(
 function showTurn(){const p=P();G.step=0;G.pot=0;$('#tTour').textContent=`Tour ${G.tour} / ${G.tours}`;$('#tName').textContent=G.players.length>1?'À toi, '+p.name+' !':'À toi de chanter !';$('#tName').style.color=p.col;$('#sb').innerHTML=G.players.length>1?sbHtml():`<span class="sbi" style="--c:${p.col}">Score <b>${p.score}</b></span>`;
 $('#tInv').innerHTML=Object.entries(p.inv).filter(([,v])=>v>0).map(([k,v])=>`<span>${BON[k].n} ×${v}</span>`).join('');go('turn')}
 $('#tGo').onclick=()=>{snd('tap');showPick()};
-let quitArm=false;$('#quit').onclick=e=>{if(!quitArm){quitArm=true;e.target.textContent='Confirmer : quitter ?';setTimeout(()=>{quitArm=false;e.target.textContent='Quitter la partie'},3000)}else{quitArm=false;e.target.textContent='Quitter la partie';G=null;go('home')}};
+window.__exitGame=()=>{try{if(R){R.done=true;clearInterval(R.iv)}}catch(e){}G=null;go('home')};let quitArm=false;$('#quit').onclick=e=>{if(!quitArm){quitArm=true;e.target.textContent='Confirmer : quitter ?';setTimeout(()=>{quitArm=false;e.target.textContent='Quitter la partie'},3000)}else{quitArm=false;e.target.textContent='Quitter la partie';G=null;go('home')}};
 
 /* paroles */
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[’'`\-]/g,' ').replace(/[^a-z0-9 ]/g,' ').trim().split(/\s+/).filter(Boolean)}
@@ -714,4 +733,25 @@ document.getElementById('instX').onclick=()=>hide(3);
 </script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
+<script>window.__NAV={home:()=>document.querySelector('#s-home').classList.contains('on')&&!document.querySelector('#modal.on'),
+ back:()=>{const m=document.querySelector('#modal.on');if(m){m.classList.remove('on');return}
+  const inGame=document.querySelector('#s-turn.on,#s-pick.on,#s-play.on,#s-res.on');
+  if(inGame){if(window.__ask())window.__exitGame();return}
+  document.querySelector('[data-go=home]').click()}};
+
+(function(){
+ const L=(document.documentElement.lang||'fr').slice(0,2);
+ const T={fr:'Quitter la partie en cours ?',en:'Quit the current game?',de:'Laufendes Spiel verlassen?',ar:'هل تريد مغادرة اللعبة الجارية؟'};
+ window.__ask=()=>confirm(T[L]||T.fr);
+ const C=window.__NAV;if(!C)return;
+ let pushed=false,ignore=false,q=0;
+ const sync=()=>{q=0;let h;try{h=C.home()}catch(e){return}
+  if(!h&&!pushed){history.pushState({nav:1},'');pushed=true}
+  else if(h&&pushed){pushed=false;ignore=true;history.back()}};
+ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(sync)}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','hidden']});
+ addEventListener('popstate',()=>{if(ignore){ignore=false;return}pushed=false;let h=true;try{h=C.home()}catch(e){}
+  if(!h){try{C.back()}catch(e){}setTimeout(sync,80)}});
+})();
+</script>
+
 </html>
