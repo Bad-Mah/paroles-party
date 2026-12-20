@@ -74,6 +74,27 @@ body:has(#s-play.on) #app{height:100dvh;display:flex;flex-direction:column;box-s
  .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 }
 </style>
+<style>.lu-ring{width:120px;height:120px;margin:8px auto 4px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold),#ff2e88,#2ec5ff,#b26bff,var(--gold));animation:luspin 3s linear infinite;box-shadow:0 0 40px #ffd23f80}
+.lu-ring span{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:#1d0b42;font-size:52px;font-weight:900;color:var(--gold);animation:luspin 3s linear infinite reverse}
+@keyframes luspin{to{transform:rotate(360deg)}}
+.lu-n{margin:4px 0 6px;font-size:26px}
+.lu-k{margin:10px 0 4px;color:var(--mute);font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:12px}
+.lu-r{background:#ffffff12;border:2px solid var(--gold);border-radius:14px;padding:8px 12px;margin:6px 0;font-weight:900}
+.lu-b{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:9px;background:var(--gold);color:#3a1a00;margin-right:6px}
+#luHome{margin:6px 0 2px}
+.lu-next{margin:4px 0 8px;font-size:14px;color:var(--mute);text-align:center;line-height:1.35}
+.lu-next .lu-b{min-width:22px;height:22px;font-size:12px}
+.lu-sc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.lu-scl{font-weight:900;font-size:13px;color:var(--mute);margin-inline-end:4px}
+.lu-chip{border:2px solid #ffffff30;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;font-weight:900;color:#fff;cursor:pointer;background:#ffffff14}
+.lu-chip.on{border-color:var(--gold);box-shadow:0 0 0 2px #ffd23f60}
+.lu-chip:disabled{opacity:.45;cursor:default}
+.sc-p-neon{background:linear-gradient(90deg,#0ff3,#f0f3)}.sc-p-disco{background:linear-gradient(90deg,#ff2e8855,#ffd23f55)}.sc-p-or{background:linear-gradient(90deg,#a8740088,#ffd23f88)}.sc-p-galaxie{background:linear-gradient(90deg,#120a40,#5b2bbf)}
+html.sc-neon body{background:radial-gradient(60% 40% at 0% 0%,#00f0ff55,transparent 70%),radial-gradient(60% 40% at 100% 100%,#ff00d455,transparent 70%),linear-gradient(#05030f,#0b0420);background-attachment:fixed}
+html.sc-disco body{background:repeating-conic-gradient(from 0deg at 50% -10%,#ff2e8822 0 10deg,#ffd23f22 10deg 20deg,#2ec5ff22 20deg 30deg),linear-gradient(#2a0a3a,#12061f);background-attachment:fixed}
+html.sc-or body{background:radial-gradient(70% 45% at 50% 0%,#ffd23f55,transparent 70%),radial-gradient(60% 40% at 50% 110%,#c7861c55,transparent 70%),linear-gradient(#2a1a05,#120a02);background-attachment:fixed}
+html.sc-galaxie body{background:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(2px 2px at 40% 80%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 65%,#fff,transparent),radial-gradient(60% 50% at 30% 20%,#5b2bbf66,transparent 70%),radial-gradient(50% 40% at 80% 90%,#2ec5ff44,transparent 70%),linear-gradient(#05021a,#0d0630);background-attachment:fixed}
+</style>
 </head>
 <body>
 <canvas id="fx"></canvas>
@@ -699,6 +720,74 @@ if(other<0){$('#extra').innerHTML=`<span class="heard">${esc(msg)}</span>`;G.cur
 $('#extra').innerHTML=`<span class="heard">${esc(msg)}</span> · ${esc(G.players[other].name)}’s turn to try!`;renderDuel()}
 
 renderHome();
+/* ---------- Niveaux : récompenses, scènes et surprises ---------- */
+(function(){
+const LG=(document.documentElement.lang||'fr').slice(0,2);
+const TX={
+fr:{lvl:'Niveau',up:'Niveau supérieur !',reward:'Ta récompense',gift:'Touche le cadeau surprise',giftGot:'Bonus gardé pour ta prochaine partie',ok:'Génial !',
+ start:'au départ de chaque partie',scene:'Nouvelle scène',scenes:'Scène',next:'Prochaine récompense au niveau',all:'Toutes les récompenses sont débloquées !',
+ lock:'Débloquée au niveau',crown:'Couronne de la légende : toutes les scènes',ev:{or:'Chanson en or ! Points doublés',cadeau:'Cadeau du public ! +1',pluie:'Pluie d\'étoiles ! +15 s'},
+ giftStart:'Cadeau de niveau utilisé',names:['Icône mondiale','Étoile filante','Galaxie du chant','Immortel du micro'],
+ sc:{base:'Classique',neon:'Néon',disco:'Disco',or:'Or',galaxie:'Galaxie'}},
+en:{lvl:'Level',up:'Level up!',reward:'Your reward',gift:'Tap the surprise gift',giftGot:'Bonus saved for your next game',ok:'Awesome!',
+ start:'at the start of every game',scene:'New stage',scenes:'Stage',next:'Next reward at level',all:'All rewards unlocked!',
+ lock:'Unlocked at level',crown:'Legend crown: every stage',ev:{or:'Golden song! Points doubled',cadeau:'Gift from the crowd! +1',pluie:'Shower of stars! +15 s'},
+ giftStart:'Level gift used',names:['Global icon','Shooting star','Singing galaxy','Mic immortal'],
+ sc:{base:'Classic',neon:'Neon',disco:'Disco',or:'Gold',galaxie:'Galaxy'}},
+de:{lvl:'Level',up:'Level aufgestiegen!',reward:'Deine Belohnung',gift:'Tippe auf das Überraschungsgeschenk',giftGot:'Bonus für dein nächstes Spiel gespeichert',ok:'Super!',
+ start:'zu Beginn jedes Spiels',scene:'Neue Bühne',scenes:'Bühne',next:'Nächste Belohnung auf Level',all:'Alle Belohnungen freigeschaltet!',
+ lock:'Freigeschaltet ab Level',crown:'Krone der Legende: alle Bühnen',ev:{or:'Goldener Song! Doppelte Punkte',cadeau:'Geschenk vom Publikum! +1',pluie:'Sternenregen! +15 s'},
+ giftStart:'Level-Geschenk eingesetzt',names:['Weltikone','Sternschnuppe','Gesangsgalaxie','Mikro-Unsterblicher'],
+ sc:{base:'Klassisch',neon:'Neon',disco:'Disco',or:'Gold',galaxie:'Galaxie'}},
+ar:{lvl:'المستوى',up:'ارتقيت مستوى!',reward:'مكافأتك',gift:'المس الهدية المفاجئة',giftGot:'تم حفظ المكافأة لجولتك القادمة',ok:'رائع!',
+ start:'في بداية كل جولة',scene:'مسرح جديد',scenes:'المسرح',next:'المكافأة التالية في المستوى',all:'فتحت كل المكافآت!',
+ lock:'يُفتح في المستوى',crown:'تاج الأسطورة: كل المسارح',ev:{or:'أغنية ذهبية! نقاط مضاعفة',cadeau:'هدية من الجمهور! +1',pluie:'مطر النجوم! +15 ث'},
+ giftStart:'تم استخدام هدية المستوى',names:['أيقونة عالمية','نجم ساطع','مجرة الغناء','خالد الميكروفون'],
+ sc:{base:'كلاسيكي',neon:'نيون',disco:'ديسكو',or:'ذهبي',galaxie:'مجرة'}}}[LG]||null;
+const T=TX||{};
+/* 4 niveaux de plus */
+[[22000,T.names[0]],[30000,T.names[1]],[40000,T.names[2]],[55000,T.names[3]]].forEach(l=>{if(!LV.some(x=>x[0]===l[0]))LV.push(l)});
+/* récompense de chaque niveau (index 1 = niveau 2) */
+const RW={1:{b:'bouc'},2:{s:'neon'},3:{b:'x2'},4:{s:'disco'},5:{b:'temps'},6:{s:'or'},7:{b:'qcm'},8:{s:'galaxie'},9:{b:'deux'},10:{b:'bouc'},11:{crown:1}};
+const SCN=['base','neon','disco','or','galaxie'];
+const lvI=()=>lvl(prof.xp).i;
+function sceneOpen(sc){if(sc==='base')return true;const i=lvI();for(const k in RW)if(RW[k].s===sc&&i>=+k)return true;return i>=11}
+function perks(){const i=lvI(),inv={};for(const k in RW)if(+k<=i&&RW[k].b)inv[RW[k].b]=(inv[RW[k].b]||0)+1;return inv}
+function rwText(k){const r=RW[k];if(!r)return'';if(r.b)return`<span class="lu-b">${BON[r.b].s}</span> +1 ${esc(BON[r.b].n)} ${T.start}`;if(r.s)return`🎤 ${T.scene} : <b>${esc(T.sc[r.s])}</b>`;return'👑 '+T.crown}
+function applyScene(){const sc=prof.scene&&sceneOpen(prof.scene)?prof.scene:'base';SCN.forEach(x=>document.documentElement.classList.toggle('sc-'+x,x===sc))}
+/* départ des parties : bonus de niveau + cadeau surprise */
+function boost(){if(!G||!G.players)return;const pk=perks();G.players.forEach(p=>{for(const k in pk)p.inv[k]=(p.inv[k]||0)+pk[k]});
+ const g=prof.gifts||[];if(g.length){const p=G.players[0];g.forEach(k=>p.inv[k]=(p.inv[k]||0)+1);prof.gifts=[];save();setTimeout(()=>toast(`<span class="tr-i">🎁</span><div><b>${T.giftStart}</b><br>${g.map(k=>BON[k].s).join(' ')}</div>`,'gold'),600)}}
+const _start=start,_solo=startSolo;
+start=function(){_start.apply(this,arguments);boost()};
+startSolo=function(){_solo.apply(this,arguments);boost()};
+/* surprises pendant la partie */
+const _round=startRound;
+startRound=function(){_round.apply(this,arguments);try{if(!G||G.mode||!R||G.step<1||Math.random()>.18)return;
+ const ev=['or','cadeau','pluie'][Math.floor(Math.random()*3)];let txt=T.ev[ev];
+ if(ev==='or'){if(R.x2)return;R.x2=true}else if(ev==='cadeau'){const k=['ini','deux','qcm','bouc'][Math.floor(Math.random()*4)];P().inv[k]++;txt+=' '+BON[k].n}else{R.t+=15;updTimer()}
+ renderBonus();setTimeout(()=>{toast(`<span class="tr-i">✨</span><div><b>${txt}</b></div>`,'gold');snd('coin');boom(70,.5,.25)},700)}catch(e){}};
+/* passage de niveau */
+const _pod=podium;
+podium=function(){const before=lvI();_pod.apply(this,arguments);const after=lvI();if(after>before)setTimeout(()=>levelUp(before,after),1900)};
+function levelUp(a,b){const m=$('#modal');const L=lvl(prof.xp);let rw='';for(let k=a+1;k<=b;k++)if(RW[k])rw+=`<div class="lu-r">${rwText(k)}</div>`;
+ $('#mbox').innerHTML=`<p class="kicker">${T.up}</p><div class="lu-ring"><span>${b+1}</span></div><h3 class="lu-n">${esc(L.name)}</h3>${rw?`<p class="lu-k">${T.reward}</p>${rw}`:''}<button class="chest" id="luGift" aria-label="${T.gift}"><span class="lid"></span><span class="box"></span></button><p id="luT" class="fine">${T.gift}</p>`;
+ m.classList.add('on');snd('win');boom(260,.5,.35);setTimeout(()=>boom(160,.2,.3),400);setTimeout(()=>boom(160,.8,.3),800);applyScene();
+ $('#luGift').onclick=function(){if(this.classList.contains('open'))return;this.classList.add('open');const k=['bouc','x2','temps','qcm','deux','ini'][Math.floor(Math.random()*6)];
+  prof.gifts=(prof.gifts||[]).concat(k);save();snd('fan');boom(120,.5,.55);
+  setTimeout(()=>{$('#luT').outerHTML=`<div class="bigs">${BON[k].s}</div><h3 style="margin:4px 0">${esc(BON[k].n)}</h3><p style="color:var(--mute);margin:0 0 14px">${T.giftGot}</p><button class="btn gold" id="luOk">${T.ok}</button>`;$('#luOk').onclick=()=>{m.classList.remove('on');renderHome()}},450)}}
+/* accueil : scène + prochaine récompense */
+const lv=$('#lvBar')&&$('#lvBar').closest('.lvl');
+if(lv&&!$('#luHome')){const d=document.createElement('div');d.id='luHome';d.innerHTML=`<p class="lu-next" id="luNext"></p><div class="lu-sc" id="luSc"></div>`;lv.after(d)}
+const _home=renderHome;
+renderHome=function(){_home.apply(this,arguments);try{const i=lvI();let nx='';for(let k=i+1;k<LV.length;k++)if(RW[k]){nx=`${T.next} ${k+1} : ${rwText(k)}`;break}
+ $('#luNext').innerHTML=nx||T.all;
+ $('#luSc').innerHTML=`<span class="lu-scl">${T.scenes}</span>`+SCN.map(x=>{const o=sceneOpen(x),on=(prof.scene||'base')===x;let lk='';if(!o){for(const k in RW)if(RW[k].s===x)lk=`${T.lock} ${+k+1}`}
+  return`<button class="lu-chip sc-p-${x} ${on?'on':''}" data-sc="${x}" ${o?'':'disabled'} title="${lk}">${o?'':'🔒 '}${esc(T.sc[x])}</button>`}).join('')}catch(e){}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b||b.disabled)return;prof.scene=b.dataset.sc;save();applyScene();renderHome();snd('coin')});
+window.__pp={levelUp,perks};applyScene();try{renderHome()}catch(e){}
+})();
+
 }
 </script>
 <style>
