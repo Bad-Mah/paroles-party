@@ -269,7 +269,7 @@ textarea.inp{min-height:170px;font-weight:600;resize:vertical}
 <section class="scr" id="s-play">
   <div class="ptop">
     <div class="tt"><span class="chip" id="pCat"></span> <span class="chip" id="pPal" style="--c:var(--gold)"></span><h3 id="pTitle"></h3></div>
-    <div class="ring" id="ring"><b id="tm">60</b></div><button class="pxit" id="pxit" aria-label="Quitter" onclick="if(window.__ask())window.__exitGame()">✕</button>
+    <div class="ring" id="ring"><b id="tm">60</b></div><button class="pxit" id="pxit" aria-label="Quitter" onclick="window.__ask().then(y=>y&&window.__exitGame())">✕</button>
   </div>
   <div class="lyr" id="lyr"></div>
   <div class="extra" id="extra"></div>
@@ -491,6 +491,30 @@ const paint=n=>{if(n.nodeType===3){const t=n.data,par=n.parentElement;if(!RX.tes
 new MutationObserver(m=>m.forEach(r=>r.type==='characterData'?paint(r.target):r.addedNodes.forEach(paint))).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
 return O})();
 </script>
+<style>:root{--ask-bg:linear-gradient(160deg,#4a1a86,#1d0b42);--ask-c:#2ec5ff;--ask-g:#ff2e8866;--ask-t:#ffd23f;--ask-f:400 24px 'Lilita One',Nunito,sans-serif;--ask-p:linear-gradient(#ff5aa3,#ff2e88);--ask-i:#fff;--ask-s:#a3104f;--ask-v:#0a0318cc}</style>
+<script id="fenetre">
+/* Fenêtre de confirmation aux couleurs du jeu (remplace celle du navigateur). psAsk(texte, quitter ?) → promesse vrai/faux.
+   Pendant qu'elle est ouverte, window.__hold met les chronos en pause ; __shift(ms) rattrape le temps à la fermeture. */
+window.psAsk=(()=>{let shut=null;
+const L={fr:['Continuer','Quitter','Annuler','Oui'],en:['Keep playing','Quit','Cancel','Yes'],de:['Weiterspielen','Verlassen','Abbrechen','Ja'],ar:['متابعة اللعب','مغادرة','إلغاء','نعم']};
+return(text,quit)=>{if(shut){shut(false);return Promise.resolve(false)}
+ return new Promise(ok=>{const T=L[(document.documentElement.lang||'fr').slice(0,2)]||L.fr,o=document.createElement('div'),back=document.activeElement,t=Date.now();let who='';try{who=window.__who&&window.__who()||''}catch(e){}
+  const a=PS.C.concat(PS.EM).find(x=>String(who).startsWith(x))||PS.av(0);window.__hold=true;
+  o.id='ask-o';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','ask-t');
+  o.innerHTML=`<div class="ask-b"><div class="ask-f">${PS.draw(a,2)}</div><h3 id="ask-t"></h3><button type="button" class="ask-y">${T[quit?0:2]}</button><button type="button" class="ask-n">${T[quit?1:3]}</button></div>`;o.querySelector('h3').textContent=text;
+  const key=e=>{e.stopPropagation();if(e.key==='Escape')shut(false)};
+  shut=v=>{shut=null;removeEventListener('keydown',key,true);o.remove();window.__hold=false;if(!v){try{window.__shift&&window.__shift(Date.now()-t)}catch(e){}}if(back&&back.isConnected)back.focus({preventScroll:true});ok(v)};
+  o.onclick=e=>{e.stopPropagation();if(e.target.closest('.ask-n'))shut(true);else if(e.target===o||e.target.closest('.ask-y'))shut(false)};
+  addEventListener('keydown',key,true);document.body.appendChild(o);o.querySelector('.ask-y').focus({preventScroll:true})})}})();
+{const s=document.createElement('style');s.textContent=`#ask-o{position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;padding:24px;background:var(--ask-v,#0009);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:askv .2s}
+#ask-o .ask-b{width:min(360px,100%);box-sizing:border-box;text-align:center;padding:0 20px 22px;margin-top:60px;border-radius:30px;border:3px solid var(--ask-c);background:var(--ask-bg);box-shadow:0 20px 60px #000a,0 0 50px var(--ask-g);animation:askb .4s cubic-bezier(.2,1.5,.4,1)}
+#ask-o .ask-f{font-size:76px;line-height:1;height:78px;display:flex;align-items:flex-end;justify-content:center}#ask-o .ask-f .ps{height:126px;vertical-align:0}
+#ask-o h3{margin:16px 0 18px;font:var(--ask-f);line-height:1.25;color:var(--ask-t);text-shadow:none;text-transform:none}
+#ask-o button{display:block;width:100%;min-height:54px;margin:0 0 14px;padding:12px;border:0;border-radius:20px;font:var(--ask-f);font-size:19px;cursor:pointer;text-shadow:none;transition:transform .1s}
+#ask-o .ask-y{color:var(--ask-i);background:var(--ask-p);box-shadow:0 6px 0 var(--ask-s)}#ask-o .ask-n{margin:0;min-height:48px;font-size:16px;color:#fff;background:#ffffff1f}
+#ask-o button:active{transform:translateY(3px)}#ask-o button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes askv{from{opacity:0}}@keyframes askb{from{transform:scale(.7) translateY(40px);opacity:0}}@media(prefers-reduced-motion:reduce){#ask-o,#ask-o .ask-b{animation:none}}`;document.head.appendChild(s)}
+</script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -562,6 +586,7 @@ $('#soloGo').onclick=()=>{lastMode='';lastSolo=true;startSolo()};
 $('#start').onclick=()=>{lastMode='';lastSolo=false;start()};let lastMode='';$('#again').onclick=()=>lastMode==='duel'?$('#duelGo').click():lastMode==='daily'?$('#dailyGo').click():lastSolo?startSolo():start();
 const P=()=>G.players[G.cur];
 const sbHtml=()=>G.players.map(p=>`<span class="sbi" style="--c:${p.col}">${esc(p.name)} <b>${p.score}</b></span>`).join('');
+window.__who=()=>P().name;
 function showTurn(){const p=P();G.step=0;G.pot=0;$('#tTour').textContent=`Tour ${G.tour} / ${G.tours}`;$('#tName').textContent=G.players.length>1?'À toi, '+p.name+' !':'À toi de chanter !';$('#tName').style.color=p.col;$('#sb').innerHTML=G.players.length>1?sbHtml():`<span class="sbi" style="--c:${p.col}">Score <b>${p.score}</b></span>`;
 $('#tInv').innerHTML=Object.entries(p.inv).filter(([,v])=>v>0).map(([k,v])=>`<span>${BON[k].n} ×${v}</span>`).join('');go('turn')}
 $('#tGo').onclick=()=>{snd('tap');showPick()};
@@ -588,7 +613,7 @@ for(let j=R.s;j<=R.e;j++)R.exp[j]=norm(R.toks[j].w);
 $('#pTitle').textContent=song.t;$('#pCat').textContent=cat(song.c).n;$('#pCat').style.setProperty('--c',cat(song.c).col);$('#pPal').textContent=G.mode==='daily'?`Défi ${G.step+1} / 5`:G.mode==='duel'?`Duel ${G.round+1} / ${G.N}`:pal.fin?'Finale':'Palier '+(G.step+1);
 $('#ans').value='';$('#ans').disabled=false;$('#val').disabled=false;$('#qcm').innerHTML='';
 renderLyr();renderBonus();updTimer();modeUI();go('play');
-const nl=$$('#lyr .ln').length;setTimeout(()=>{if(R&&!R.done){R.iv=setInterval(tick,1000);try{$('#ans').focus()}catch(e){}}},nl*250+300)}
+const nl=$$('#lyr .ln').length;setTimeout(()=>{if(R&&!R.done){R.iv=setInterval(()=>window.__hold||tick(),1000);try{$('#ans').focus()}catch(e){}}},nl*250+300)}
 
 function renderLyr(){const gl=R.toks[R.s].li,from=Math.max(0,gl-3),by={};for(let j=0;j<=R.e;j++){const t=R.toks[j];if(t.li>=from)(by[t.li]=by[t.li]||[]).push(j)}
 let h=from>0?'<div class="ln dim" style="animation-delay:0s;opacity:.6">…</div>':'';Object.keys(by).sort((a,b)=>a-b).forEach((li,k)=>{h+=`<div class="ln" style="animation-delay:${k*.25}s">`+by[li].map(j=>j<R.s?`<span>${esc(R.toks[j].w)}</span>`:`<span class="slot" data-j="${j}"></span>`).join(' ')+'</div>'});$('#lyr').innerHTML=h;updSlots()}
@@ -863,7 +888,7 @@ function RSM(home,key,info,go){const L=(document.documentElement.lang||'fr').sli
  const h=document.querySelector(home);if(!h)return()=>{};const bar=document.createElement('div');bar.className='rsm';h.prepend(bar);
  function upd(){let o=null;try{o=JSON.parse(localStorage.getItem(key))}catch(e){}if(!o){bar.style.display='none';return}let t='';try{t=info(o)}catch(e){}
   bar.style.display='';bar.innerHTML=`<button class="rsm-go" type="button">▶ ${TX[0]}<small></small></button><button class="rsm-x" type="button" aria-label="${TX[1]}" title="${TX[1]}">✕</button>`;bar.querySelector('small').textContent=t;
-  bar.querySelector('.rsm-go').onclick=()=>{bar.style.display='none';go(o)};bar.querySelector('.rsm-x').onclick=()=>{if(confirm(TX[1]+' ?')){localStorage.removeItem(key);upd()}}}
+  bar.querySelector('.rsm-go').onclick=()=>{bar.style.display='none';go(o)};bar.querySelector('.rsm-x').onclick=()=>{psAsk(TX[1]+' ?').then(y=>{if(y){localStorage.removeItem(key);upd()}})}}
  new MutationObserver(upd).observe(h,{attributes:true,attributeFilter:['class']});upd();return upd}
 const RSMclear=k=>{try{localStorage.removeItem(k)}catch(e){}},RSMsave=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
 
@@ -919,7 +944,7 @@ document.getElementById('instX').onclick=()=>hide(3);
 <script>window.__NAV={home:()=>document.querySelector('#s-home').classList.contains('on')&&!document.querySelector('#modal.on'),
  back:()=>{const m=document.querySelector('#modal.on');if(m){m.classList.remove('on');return}
   const inGame=document.querySelector('#s-turn.on,#s-pick.on,#s-play.on,#s-res.on');
-  if(inGame){if(window.__ask())window.__exitGame();return}
+  if(inGame){window.__ask().then(y=>y&&window.__exitGame());return}
   document.querySelector('[data-go=home]').click()}};
 
 
@@ -939,7 +964,7 @@ document.getElementById('instX').onclick=()=>hide(3);
 (function(){
  const L=(document.documentElement.lang||'fr').slice(0,2);
  const T={fr:'Quitter la partie en cours ?',en:'Quit the current game?',de:'Laufendes Spiel verlassen?',ar:'هل تريد مغادرة اللعبة الجارية؟'};
- window.__ask=()=>confirm(T[L]||T.fr);
+ window.__ask=()=>psAsk(T[L]||T.fr,1);
  const C=window.__NAV;if(!C)return;
  let pushed=false,ignore=false,q=0;
  const sync=()=>{q=0;let h;try{h=C.home()}catch(e){return}
